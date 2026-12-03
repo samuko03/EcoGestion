@@ -55,36 +55,66 @@ public class ReporteGenerator {
 
     // ── Punto de entrada para cada tipo ────────────────────────
     public File generarResumenGeneral() throws IOException {
+        return generarResumenGeneral(FiltroReporte.vacio());
+    }
+
+    public File generarResumenGeneral(FiltroReporte f) throws IOException {
         PdfDocument doc = new PdfDocument();
         Canvas canvas   = nuevaPagina(doc, 1);
 
         int y = dibujarEncabezado(canvas, "Resumen General de Actividad");
         y = dibujarFecha(canvas, y);
-        y += 20;
+        y = dibujarFiltros(canvas, y, f);
+        y += 14;
 
-        // Obtener conteos
-        ZonaDAO zonaDAO         = new ZonaDAO(db);
-        PlantacionDAO plDAO     = new PlantacionDAO(db);
-        EspecieDAO espDAO       = new EspecieDAO(db);
-        TareaDAO tareaDAO       = new TareaDAO(db);
+        List<Zona>       zonas        = new ZonaDAO(db).obtenerTodas();
+        List<Plantacion> plantaciones = f.filtrarPlantaciones(new PlantacionDAO(db).obtenerTodas());
+        List<Tarea>      tareas       = f.filtrarTareasPorZonaYFecha(new TareaDAO(db).obtenerTodas());
 
-        int totalZonas        = zonaDAO.obtenerTodas().size();
-        int totalPlantaciones = plDAO.contarTodas();
-        int totalEspecies     = espDAO.contarTodas();
-        int tareasPendientes  = tareaDAO.contarPorEstado("PENDIENTE");
-        int tareasEnCurso     = tareaDAO.contarPorEstado("EN_CURSO");
-        int tareasCompletadas = tareaDAO.contarPorEstado("COMPLETADA");
+        int totalZonas = 0, zonasActivas = 0;
+        for (Zona z : zonas) {
+            if (f.zonaId > 0 && z.getId() != f.zonaId) continue;
+            totalZonas++;
+            if ("ACTIVA".equals(z.getEstado())) zonasActivas++;
+        }
+        int totalPlantines = 0;
+        java.util.Set<Integer> especiesUsadas = new java.util.HashSet<>();
+        for (Plantacion p : plantaciones) {
+            totalPlantines += p.getCantidadArboles();
+            if (p.getEspecieId() > 0) especiesUsadas.add(p.getEspecieId());
+        }
+        int pendientes = 0, enCurso = 0, completadas = 0, canceladas = 0, vencidas = 0;
+        for (Tarea t : tareas) {
+            String e = t.getEstado() != null ? t.getEstado() : "";
+            switch (e) {
+                case "PENDIENTE":  pendientes++;  break;
+                case "EN_CURSO":   enCurso++;     break;
+                case "COMPLETADA": completadas++; break;
+                case "CANCELADA":  canceladas++;  break;
+            }
+            if (FiltroReporte.estaVencida(t)) vencidas++;
+        }
 
         y = dibujarSeccion(canvas, y, "ESTADÍSTICAS GLOBALES");
-        y = dibujarStatCard(canvas, y, "Zonas registradas",    String.valueOf(totalZonas),        COLOR_BLUE);
-        y = dibujarStatCard(canvas, y, "Plantaciones activas", String.valueOf(totalPlantaciones),  COLOR_GREEN);
-        y = dibujarStatCard(canvas, y, "Especies catalogadas", String.valueOf(totalEspecies),      COLOR_BLUE);
+        y = dibujarStatCard(canvas, y, "Zonas de trabajo (" + zonasActivas + " activas)",
+                Etiquetas.numero(totalZonas), COLOR_BLUE);
+        y = dibujarStatCard(canvas, y, "Plantaciones registradas (jornadas / lotes)",
+                Etiquetas.numero(plantaciones.size()), COLOR_GREEN);
+        y = dibujarStatCard(canvas, y, "Plantines plantados (ejemplares)",
+                Etiquetas.numero(totalPlantines), COLOR_GREEN);
+        y = dibujarStatCard(canvas, y, "Especies utilizadas en las plantaciones",
+                Etiquetas.numero(especiesUsadas.size()), COLOR_BLUE);
         y += 16;
 
-        y = dibujarSeccion(canvas, y, "ESTADO DE TAREAS");
-        y = dibujarStatCard(canvas, y, "Pendientes",  String.valueOf(tareasPendientes),  COLOR_ORANGE);
-        y = dibujarStatCard(canvas, y, "En curso",    String.valueOf(tareasEnCurso),     COLOR_BLUE);
-        y = dibujarStatCard(canvas, y, "Completadas", String.valueOf(tareasCompletadas), COLOR_GREEN);
+        y = dibujarSeccion(canvas, y, "ESTADO DE TAREAS (" + tareas.size() + " en total)");
+        y = dibujarStatCard(canvas, y, "Pendientes",  Etiquetas.numero(pendientes),  COLOR_ORANGE);
+        y = dibujarStatCard(canvas, y, "En curso",    Etiquetas.numero(enCurso),     COLOR_BLUE);
+        y = dibujarStatCard(canvas, y, "Vencidas (abiertas con fecha límite pasada)",
+                Etiquetas.numero(vencidas), COLOR_RED);
+        y = dibujarStatCard(canvas, y, "Completadas", Etiquetas.numero(completadas), COLOR_GREEN);
+        if (canceladas > 0) {
+            y = dibujarStatCard(canvas, y, "Canceladas", Etiquetas.numero(canceladas), COLOR_GRAY);
+        }
 
         dibujarPie(canvas);
         cerrarUltimaPagina(doc);
@@ -92,57 +122,12 @@ public class ReporteGenerator {
     }
 
     public File generarReportePlantaciones() throws IOException {
-        PlantacionDAO dao       = new PlantacionDAO(db);
-        List<Plantacion> lista  = dao.obtenerTodas();
+        return generarReportePlantaciones(FiltroReporte.vacio());
+    }
 
-        PdfDocument doc = new PdfDocument();
-        Canvas canvas   = nuevaPagina(doc, 1);
-        int pageNum     = 1;
-
-        int y = dibujarEncabezado(canvas, "Reporte de Plantaciones");
-        y = dibujarFecha(canvas, y);
-        y += 6;
-
-        // Resumen rápido
-        int totalArboles = 0;
-        for (Plantacion p : lista) totalArboles += p.getCantidadArboles();
-        Paint resumen = textPaint(10, false, COLOR_GRAY);
-        canvas.drawText("Total plantaciones: " + lista.size() + "   |   Total plantines: " + totalArboles,
-                MARGIN, y, resumen);
-        y += 18;
-
-        String[] cols   = {"Nombre", "Zona", "Especie", "Cant.", "Estado", "Fecha", "Responsable"};
-        int[]    widths = {100, 80, 80, 38, 70, 65, 82};
-        y = dibujarCabecераTabla(canvas, y, cols, widths);
-
-        for (int i = 0; i < lista.size(); i++) {
-            Plantacion p = lista.get(i);
-            if (y > PAGE_HEIGHT - 100) {
-                dibujarPie(canvas);
-                pageNum++;
-                canvas = nuevaPagina(doc, pageNum);
-                y = MARGIN + 20;
-                y = dibujarCabecераTabla(canvas, y, cols, widths);
-            }
-            String[] fila = {
-                    truncar(p.getNombre(), 14),
-                    truncar(p.getZonaNombre()      != null ? p.getZonaNombre()      : "-", 11),
-                    truncar(p.getEspecieNombre()   != null ? p.getEspecieNombre()   : "-", 11),
-                    String.valueOf(p.getCantidadArboles()),
-                    p.getEstado() != null ? p.getEstado() : "-",
-                    p.getFechaPlantacion() != null ? p.getFechaPlantacion() : "-",
-                    truncar(p.getResponsableNombre() != null ? p.getResponsableNombre() : "-", 12)
-            };
-            y = dibujarFilaConDetalle(canvas, y, fila, widths, i % 2 == 0, p.getObservaciones());
-        }
-
-        if (lista.isEmpty()) {
-            y = dibujarMensajeVacio(canvas, y, "No hay plantaciones registradas.");
-        }
-
-        dibujarPie(canvas);
-        cerrarUltimaPagina(doc);
-        return guardarPdf(doc, "reporte_plantaciones");
+    public File generarReportePlantaciones(FiltroReporte f) throws IOException {
+        List<Plantacion> lista = f.filtrarPlantaciones(new PlantacionDAO(db).obtenerTodas());
+        return generarReportePlantacionesFiltrado(lista, f.descripcion());
     }
 
     /** PDF con lista ya filtrada (desde PlantacionesActivity) */
@@ -165,7 +150,8 @@ public class ReporteGenerator {
         int totalArboles = 0;
         for (Plantacion p : lista) totalArboles += p.getCantidadArboles();
         Paint resumen = textPaint(10, false, COLOR_GRAY);
-        canvas.drawText("Resultados: " + lista.size() + " plantaciones  |  " + totalArboles + " plantines en total",
+        canvas.drawText("Resultados: " + lista.size() + " plantaciones (jornadas / lotes)  |  "
+                        + Etiquetas.numero(totalArboles) + " plantines en total",
                 MARGIN, y, resumen);
         y += 18;
 
@@ -187,7 +173,7 @@ public class ReporteGenerator {
                     truncar(p.getZonaNombre()      != null ? p.getZonaNombre()      : "-", 11),
                     truncar(p.getEspecieNombre()   != null ? p.getEspecieNombre()   : "-", 11),
                     String.valueOf(p.getCantidadArboles()),
-                    p.getEstado() != null ? p.getEstado() : "-",
+                    Etiquetas.estado(p.getEstado()),
                     p.getFechaPlantacion() != null ? p.getFechaPlantacion() : "-",
                     truncar(p.getResponsableNombre() != null ? p.getResponsableNombre() : "-", 12)
             };
@@ -202,8 +188,12 @@ public class ReporteGenerator {
     }
 
     public File generarReporteTareas() throws IOException {
+        return generarReporteTareas(FiltroReporte.vacio());
+    }
+
+    public File generarReporteTareas(FiltroReporte f) throws IOException {
         TareaDAO dao       = new TareaDAO(db);
-        List<Tarea> lista  = dao.obtenerTodas();
+        List<Tarea> lista  = f.filtrarTareas(dao.obtenerTodas());
 
         PdfDocument doc = new PdfDocument();
         Canvas canvas   = nuevaPagina(doc, 1);
@@ -211,21 +201,26 @@ public class ReporteGenerator {
 
         int y = dibujarEncabezado(canvas, "Reporte de Tareas");
         y = dibujarFecha(canvas, y);
+        y = dibujarFiltros(canvas, y, f);
         y += 6;
 
         // Resumen por estado
-        int pendientes = 0, enCurso = 0, completadas = 0;
+        int pendientes = 0, enCurso = 0, completadas = 0, vencidas = 0;
         for (Tarea t : lista) {
             switch (t.getEstado() != null ? t.getEstado() : "") {
                 case "PENDIENTE":  pendientes++;  break;
                 case "EN_CURSO":   enCurso++;     break;
                 case "COMPLETADA": completadas++; break;
             }
+            if (FiltroReporte.estaVencida(t)) vencidas++;
         }
         Paint resumen = textPaint(10, false, COLOR_GRAY);
         canvas.drawText("Total: " + lista.size() + "   |   Pendientes: " + pendientes
                 + "   En curso: " + enCurso + "   Completadas: " + completadas,
                 MARGIN, y, resumen);
+        y += 14;
+        Paint pVenc = textPaint(10, true, vencidas > 0 ? COLOR_RED : COLOR_GRAY);
+        canvas.drawText("Vencidas (abiertas con fecha límite pasada): " + vencidas, MARGIN, y, pVenc);
         y += 18;
 
         String[] cols   = {"Título", "Tipo", "Estado", "Prioridad", "Asignado", "F. Límite"};
@@ -243,11 +238,13 @@ public class ReporteGenerator {
             }
             String asig = t.getAsignadoNombre() != null && !t.getAsignadoNombre().trim().isEmpty()
                     ? t.getAsignadoNombre() : "Sin asignar";
+            String estado = Etiquetas.estado(t.getEstado())
+                    + (FiltroReporte.estaVencida(t) ? " (venc.)" : "");
             String[] fila = {
                     truncar(t.getTitulo(), 17),
-                    t.getTipo()     != null ? t.getTipo()     : "-",
-                    t.getEstado()   != null ? t.getEstado()   : "-",
-                    t.getPrioridad()!= null ? t.getPrioridad(): "-",
+                    t.getTipo() != null ? Etiquetas.estado(t.getTipo()) : "-",
+                    estado,
+                    Etiquetas.estado(t.getPrioridad()),
                     truncar(asig, 15),
                     t.getFechaLimite() != null ? t.getFechaLimite() : "-"
             };
@@ -256,7 +253,9 @@ public class ReporteGenerator {
         }
 
         if (lista.isEmpty()) {
-            y = dibujarMensajeVacio(canvas, y, "No hay tareas registradas.");
+            y = dibujarMensajeVacio(canvas, y, f.tieneFiltros()
+                    ? "No hay tareas que coincidan con los filtros seleccionados."
+                    : "No hay tareas registradas.");
         }
 
         dibujarPie(canvas);
@@ -265,10 +264,23 @@ public class ReporteGenerator {
     }
 
     public File generarReporteZonas() throws IOException {
+        return generarReporteZonas(FiltroReporte.vacio());
+    }
+
+    /**
+     * Filtros: zona (una sola), estado de la zona, y rango de fechas
+     * aplicado a las plantaciones / tareas que se cuentan dentro de cada zona.
+     */
+    public File generarReporteZonas(FiltroReporte f) throws IOException {
         ZonaDAO zonaDAO         = new ZonaDAO(db);
         PlantacionDAO plDAO     = new PlantacionDAO(db);
         TareaDAO tareaDAO       = new TareaDAO(db);
-        List<Zona> zonas        = zonaDAO.obtenerTodas();
+        List<Zona> zonas        = new java.util.ArrayList<>();
+        for (Zona z : zonaDAO.obtenerTodas()) {
+            if (f.zonaId > 0 && z.getId() != f.zonaId) continue;
+            if (f.estado != null && !f.estado.isEmpty() && !f.estado.equals(z.getEstado())) continue;
+            zonas.add(z);
+        }
 
         PdfDocument doc = new PdfDocument();
         Canvas canvas   = nuevaPagina(doc, 1);
@@ -276,17 +288,24 @@ public class ReporteGenerator {
 
         int y = dibujarEncabezado(canvas, "Reporte por Zona");
         y = dibujarFecha(canvas, y);
-        y += 20;
+        y = dibujarFiltros(canvas, y, f);
+        y += 14;
 
         if (zonas.isEmpty()) {
-            dibujarMensajeVacio(canvas, y, "No hay zonas registradas.");
+            dibujarMensajeVacio(canvas, y, f.tieneFiltros()
+                    ? "No hay zonas que coincidan con los filtros seleccionados."
+                    : "No hay zonas registradas.");
             dibujarPie(canvas);
             cerrarUltimaPagina(doc);
             return guardarPdf(doc, "reporte_zonas");
         }
 
-        List<Plantacion> todasPlantas = plDAO.obtenerTodas();
-        List<Tarea>      todasTareas  = tareaDAO.obtenerTodas();
+        // Sólo el rango de fechas aplica a lo que se lista dentro de cada zona
+        FiltroReporte soloFechas = new FiltroReporte();
+        soloFechas.fechaDesde = f.fechaDesde;
+        soloFechas.fechaHasta = f.fechaHasta;
+        List<Plantacion> todasPlantas = soloFechas.filtrarPlantaciones(plDAO.obtenerTodas());
+        List<Tarea>      todasTareas  = soloFechas.filtrarTareasPorZonaYFecha(tareaDAO.obtenerTodas());
 
         for (Zona zona : zonas) {
             if (y > PAGE_HEIGHT - 180) {
@@ -319,14 +338,14 @@ public class ReporteGenerator {
 
             Paint paintNormal = textPaint(11, false, COLOR_GRAY);
             canvas.drawText("Plantaciones: " + countPl
-                    + "   |   Plantines totales: " + totalArboles
+                    + "   |   Plantines totales: " + Etiquetas.numero(totalArboles)
                     + "   |   Tareas asignadas: " + countTar, MARGIN, y, paintNormal);
             y += 16;
 
             int estadoColor = "ACTIVA".equals(zona.getEstado())   ? COLOR_GREEN :
                               "PENDIENTE".equals(zona.getEstado()) ? COLOR_ORANGE : COLOR_GRAY;
             Paint paintEstado = textPaint(11, true, estadoColor);
-            canvas.drawText("Estado: " + (zona.getEstado() != null ? zona.getEstado() : "-"),
+            canvas.drawText("Estado: " + Etiquetas.estado(zona.getEstado()),
                     MARGIN, y, paintEstado);
             y += 16;
 
@@ -343,7 +362,7 @@ public class ReporteGenerator {
                 Paint pl = textPaint(9, false, Color.parseColor("#3D3D3D"));
                 String esp = p.getEspecieNombre() != null ? p.getEspecieNombre() : "";
                 canvas.drawText("  • " + truncar(p.getNombre(), 30)
-                        + "  (" + esp + " · " + p.getCantidadArboles() + " plant. · " + p.getEstado() + ")",
+                        + "  (" + esp + " · " + p.getCantidadArboles() + " plant. · " + Etiquetas.estado(p.getEstado()) + ")",
                         MARGIN + 4, y, pl);
                 y += 13;
                 shown++;
@@ -422,6 +441,13 @@ public class ReporteGenerator {
                         .format(new Date());
         Paint p = textPaint(10, false, COLOR_GRAY);
         c.drawText(fecha, MARGIN, y, p);
+        return y + 16;
+    }
+
+    /** Línea con los filtros aplicados, para que el lector sepa qué está viendo. */
+    private int dibujarFiltros(Canvas c, int y, FiltroReporte f) {
+        Paint p = textPaint(10, f.tieneFiltros(), f.tieneFiltros() ? COLOR_BLUE : COLOR_GRAY);
+        c.drawText(truncar(f.descripcion(), 100), MARGIN, y, p);
         return y + 16;
     }
 

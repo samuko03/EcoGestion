@@ -3,6 +3,7 @@ package com.ecogestion.app.activities;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -16,16 +17,30 @@ import com.ecogestion.app.database.DatabaseHelper;
 import com.ecogestion.app.database.dao.TareaDAO;
 import com.ecogestion.app.database.dao.UsuarioDAO;
 import com.ecogestion.app.models.Tarea;
+import com.ecogestion.app.utils.FiltroReporte;
 import com.ecogestion.app.utils.RolHelper;
 import com.ecogestion.app.utils.SessionManager;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class TareasActivity extends AppCompatActivity
         implements TareaAdapter.OnTareaListener {
 
     private static final int REQUEST_FORM = 1;
+
+    /** Extra opcional para abrir la pantalla ya filtrada (ej. desde el dashboard). */
+    public static final String EXTRA_FILTRO        = "extra_filtro_tareas";
+    public static final String FILTRO_TODAS        = "TODAS";
+    public static final String FILTRO_PENDIENTES   = "PENDIENTES";
+    public static final String FILTRO_VENCIDAS     = "VENCIDAS";
+    public static final String FILTRO_COMPLETADAS  = "COMPLETADAS";
+
+    private String filtroActual = FILTRO_TODAS;
+    private TextView tvResultados;
+    private TextView tvVacio;
 
     private RecyclerView recyclerTareas;
     private View layoutVacio;
@@ -51,7 +66,13 @@ public class TareasActivity extends AppCompatActivity
 
         recyclerTareas = findViewById(R.id.recyclerTareas);
         layoutVacio    = findViewById(R.id.layoutVacio);
+        tvResultados   = findViewById(R.id.tvResultadosTareas);
+        tvVacio        = findViewById(R.id.tvVacioTareas);
         recyclerTareas.setLayoutManager(new LinearLayoutManager(this));
+
+        String extra = getIntent().getStringExtra(EXTRA_FILTRO);
+        if (extra != null) filtroActual = extra;
+        configurarChips();
 
         FloatingActionButton fab = findViewById(R.id.fabAgregarTarea);
         if (RolHelper.puedeCrearTareas(sessionManager.getRol())) {
@@ -60,7 +81,41 @@ public class TareasActivity extends AppCompatActivity
             fab.setVisibility(View.GONE);
         }
 
-        cargarTareas();
+    }
+
+    private void configurarChips() {
+        ChipGroup group = findViewById(R.id.chipGroupFiltro);
+        switch (filtroActual) {
+            case FILTRO_PENDIENTES:  group.check(R.id.chipPendientes);  break;
+            case FILTRO_VENCIDAS:    group.check(R.id.chipVencidas);    break;
+            case FILTRO_COMPLETADAS: group.check(R.id.chipCompletadas); break;
+            default:                 group.check(R.id.chipTodas);       break;
+        }
+        group.setOnCheckedStateChangeListener((g, ids) -> {
+            if (ids.isEmpty()) return;
+            int id = ids.get(0);
+            if (id == R.id.chipPendientes)       filtroActual = FILTRO_PENDIENTES;
+            else if (id == R.id.chipVencidas)    filtroActual = FILTRO_VENCIDAS;
+            else if (id == R.id.chipCompletadas) filtroActual = FILTRO_COMPLETADAS;
+            else                                 filtroActual = FILTRO_TODAS;
+            cargarTareas();
+        });
+    }
+
+    private List<Tarea> aplicarFiltro(List<Tarea> todas) {
+        if (FILTRO_TODAS.equals(filtroActual)) return todas;
+        List<Tarea> out = new ArrayList<>();
+        for (Tarea t : todas) {
+            boolean incluir;
+            switch (filtroActual) {
+                case FILTRO_PENDIENTES:  incluir = FiltroReporte.estaAbierta(t);         break;
+                case FILTRO_VENCIDAS:    incluir = FiltroReporte.estaVencida(t);         break;
+                case FILTRO_COMPLETADAS: incluir = "COMPLETADA".equals(t.getEstado());   break;
+                default:                 incluir = true;
+            }
+            if (incluir) out.add(t);
+        }
+        return out;
     }
 
     @Override
@@ -70,11 +125,19 @@ public class TareasActivity extends AppCompatActivity
     }
 
     private void cargarTareas() {
-        listaTareas = tareaDAO.obtenerTodas();
+        List<Tarea> todas = tareaDAO.obtenerTodas();
+        listaTareas = aplicarFiltro(todas);
+        boolean filtrado = !FILTRO_TODAS.equals(filtroActual);
+        tvResultados.setText(filtrado
+                ? listaTareas.size() + " de " + todas.size() + " tareas"
+                : todas.size() + (todas.size() == 1 ? " tarea" : " tareas"));
 
         if (listaTareas.isEmpty()) {
             recyclerTareas.setVisibility(View.GONE);
             layoutVacio.setVisibility(View.VISIBLE);
+            tvVacio.setText(filtrado
+                    ? "No hay tareas con este filtro"
+                    : "No hay tareas registradas");
         } else {
             recyclerTareas.setVisibility(View.VISIBLE);
             layoutVacio.setVisibility(View.GONE);
