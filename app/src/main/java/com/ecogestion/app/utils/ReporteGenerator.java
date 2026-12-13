@@ -444,10 +444,11 @@ public class ReporteGenerator {
         return y + 16;
     }
 
-    /** Línea con los filtros aplicados, para que el lector sepa qué está viendo. */
+    /** Línea con los filtros aplicados. No dibuja nada si no hay filtros activos. */
     private int dibujarFiltros(Canvas c, int y, FiltroReporte f) {
-        Paint p = textPaint(10, f.tieneFiltros(), f.tieneFiltros() ? COLOR_BLUE : COLOR_GRAY);
-        c.drawText(truncar(f.descripcion(), 100), MARGIN, y, p);
+        if (!f.tieneFiltros()) return y;
+        Paint p = textPaint(10, true, COLOR_BLUE);
+        c.drawText(truncar(f.descripcion(), 80), MARGIN, y, p);
         return y + 16;
     }
 

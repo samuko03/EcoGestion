@@ -40,11 +40,14 @@ import com.google.android.material.navigation.NavigationView;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
 
     private DrawerLayout drawerLayout;
     private SessionManager sessionManager;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -75,7 +78,10 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     @Override
     protected void onResume() {
         super.onResume();
-        actualizarContadores();
+        executor.execute(() -> {
+            final Runnable[] updates = calcularContadores();
+            runOnUiThread(() -> { for (Runnable r : updates) r.run(); });
+        });
     }
 
     private void aplicarPermisosMenu(NavigationView navigationView) {
@@ -105,10 +111,11 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         }
     }
 
-    private void actualizarContadores() {
+    /** Ejecutar en hilo de fondo. Devuelve lambdas de UI listas para runOnUiThread. */
+    private Runnable[] calcularContadores() {
         DatabaseHelper db = DatabaseHelper.getInstance(this);
 
-        // Plantaciones: cantidad de jornadas/lotes + total de ejemplares plantados
+        // Plantaciones
         List<Plantacion> plantaciones = new PlantacionDAO(db).obtenerTodas();
         int totalPlantines = 0;
         Set<Integer> especiesEnUso = new HashSet<>();
@@ -116,26 +123,21 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             totalPlantines += p.getCantidadArboles();
             if (p.getEspecieId() > 0) especiesEnUso.add(p.getEspecieId());
         }
-        setTexto(R.id.txtCountPlantaciones, Etiquetas.numero(plantaciones.size()));
-        setTexto(R.id.txtTituloPlantaciones,
-                plantaciones.size() == 1 ? "Plantación registrada" : "Plantaciones registradas");
-        setTexto(R.id.txtDetallePlantaciones, Etiquetas.numero(totalPlantines) + " plantines en total");
+        final int cntPlant = plantaciones.size();
+        final int cntPlantines = totalPlantines;
+        final int cntEspUsadas = especiesEnUso.size();
 
-        // Zonas: total y cuántas están activas
+        // Zonas
         List<Zona> zonas = new ZonaDAO(db).obtenerTodas();
         int zonasActivas = 0;
         for (Zona z : zonas) if ("ACTIVA".equals(z.getEstado())) zonasActivas++;
-        setTexto(R.id.txtCountZonas, Etiquetas.numero(zonas.size()));
-        setTexto(R.id.txtTituloZonas, zonas.size() == 1 ? "Zona de trabajo" : "Zonas de trabajo");
-        setTexto(R.id.txtDetalleZonas, zonasActivas + (zonasActivas == 1 ? " activa" : " activas"));
+        final int cntZonas = zonas.size();
+        final int cntActivas = zonasActivas;
 
-        // Especies: catálogo vs. las que realmente se usan
-        int especies = new EspecieDAO(db).contarTodas();
-        setTexto(R.id.txtCountEspecies, Etiquetas.numero(especies));
-        setTexto(R.id.txtTituloEspecies, especies == 1 ? "Especie catalogada" : "Especies catalogadas");
-        setTexto(R.id.txtDetalleEspecies, especiesEnUso.size() + " usadas en plantaciones");
+        // Especies
+        final int cntEsp = new EspecieDAO(db).contarTodas();
 
-        // Tareas: abiertas (pendientes + en curso) y cuántas están vencidas
+        // Tareas
         int abiertas = 0, enCurso = 0, vencidas = 0;
         for (Tarea t : new TareaDAO(db).obtenerTodas()) {
             if (!FiltroReporte.estaAbierta(t)) continue;
@@ -143,17 +145,47 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             if ("EN_CURSO".equals(t.getEstado())) enCurso++;
             if (FiltroReporte.estaVencida(t)) vencidas++;
         }
-        setTexto(R.id.txtCountTareas, Etiquetas.numero(abiertas));
-        setTexto(R.id.txtTituloTareas, abiertas == 1 ? "Tarea pendiente" : "Tareas pendientes");
-        TextView detalleTareas = findViewById(R.id.txtDetalleTareas);
-        if (vencidas > 0) {
-            detalleTareas.setText(vencidas + (vencidas == 1 ? " vencida" : " vencidas")
-                    + " · " + enCurso + " en curso");
-            detalleTareas.setTextColor(ContextCompat.getColor(this, R.color.error_red));
-        } else {
-            detalleTareas.setText(abiertas == 0 ? "Todo al día" : "Sin vencidas · " + enCurso + " en curso");
-            detalleTareas.setTextColor(ContextCompat.getColor(this, R.color.green_dark));
-        }
+        final int cntAbiertas = abiertas;
+        final int cntEnCurso  = enCurso;
+        final int cntVencidas = vencidas;
+
+        return new Runnable[]{
+            () -> {
+                setTexto(R.id.txtCountPlantaciones, Etiquetas.numero(cntPlant));
+                setTexto(R.id.txtTituloPlantaciones,
+                        cntPlant == 1 ? "Plantación registrada" : "Plantaciones registradas");
+                setTexto(R.id.txtDetallePlantaciones,
+                        Etiquetas.numero(cntPlantines) + " plantines en total");
+            },
+            () -> {
+                setTexto(R.id.txtCountZonas, Etiquetas.numero(cntZonas));
+                setTexto(R.id.txtTituloZonas,
+                        cntZonas == 1 ? "Zona de trabajo" : "Zonas de trabajo");
+                setTexto(R.id.txtDetalleZonas,
+                        cntActivas + (cntActivas == 1 ? " activa" : " activas"));
+            },
+            () -> {
+                setTexto(R.id.txtCountEspecies, Etiquetas.numero(cntEsp));
+                setTexto(R.id.txtTituloEspecies,
+                        cntEsp == 1 ? "Especie catalogada" : "Especies catalogadas");
+                setTexto(R.id.txtDetalleEspecies, cntEspUsadas + " usadas en plantaciones");
+            },
+            () -> {
+                setTexto(R.id.txtCountTareas, Etiquetas.numero(cntAbiertas));
+                setTexto(R.id.txtTituloTareas,
+                        cntAbiertas == 1 ? "Tarea pendiente" : "Tareas pendientes");
+                TextView det = findViewById(R.id.txtDetalleTareas);
+                if (cntVencidas > 0) {
+                    det.setText(cntVencidas + (cntVencidas == 1 ? " vencida" : " vencidas")
+                            + " · " + cntEnCurso + " en curso");
+                    det.setTextColor(ContextCompat.getColor(this, R.color.error_red));
+                } else {
+                    det.setText(cntAbiertas == 0 ? "Todo al día"
+                            : "Sin vencidas · " + cntEnCurso + " en curso");
+                    det.setTextColor(ContextCompat.getColor(this, R.color.green_dark));
+                }
+            }
+        };
     }
 
     private void setTexto(int id, String texto) {

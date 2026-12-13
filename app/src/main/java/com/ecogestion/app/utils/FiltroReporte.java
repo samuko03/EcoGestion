@@ -107,7 +107,7 @@ public class FiltroReporte {
     public boolean fechaEnRango(String fecha) {
         if (vacio(fechaDesde) && vacio(fechaHasta)) return true;
         Date d = parse(fecha);
-        if (d == null) return false; // sin fecha no puede ubicarse en un período
+        if (d == null) return true; // sin fecha registrada → se incluye siempre
         Date desde = parse(fechaDesde);
         Date hasta = parse(fechaHasta);
         if (desde != null && d.before(desde)) return false;

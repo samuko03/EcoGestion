@@ -70,8 +70,12 @@ public class TareasActivity extends AppCompatActivity
         tvVacio        = findViewById(R.id.tvVacioTareas);
         recyclerTareas.setLayoutManager(new LinearLayoutManager(this));
 
-        String extra = getIntent().getStringExtra(EXTRA_FILTRO);
-        if (extra != null) filtroActual = extra;
+        if (savedInstanceState != null && savedInstanceState.containsKey("filtro")) {
+            filtroActual = savedInstanceState.getString("filtro", FILTRO_TODAS);
+        } else {
+            String extra = getIntent().getStringExtra(EXTRA_FILTRO);
+            if (extra != null) filtroActual = extra;
+        }
         configurarChips();
 
         FloatingActionButton fab = findViewById(R.id.fabAgregarTarea);
@@ -177,6 +181,12 @@ public class TareasActivity extends AppCompatActivity
                 })
                 .setNegativeButton("Cancelar", null)
                 .show();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString("filtro", filtroActual);
     }
 
     @Override
