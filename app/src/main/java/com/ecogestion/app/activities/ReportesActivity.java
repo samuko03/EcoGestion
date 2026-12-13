@@ -93,9 +93,6 @@ public class ReportesActivity extends AppCompatActivity {
         }
 
         generator = new ReporteGenerator(this);
-        DatabaseHelper db = DatabaseHelper.getInstance(this);
-        zonas    = new ZonaDAO(db).obtenerTodas();
-        especies = new EspecieDAO(db).obtenerTodas();
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -109,6 +106,14 @@ public class ReportesActivity extends AppCompatActivity {
 
         findViewById(R.id.btnReporteGrafico).setOnClickListener(v ->
                 startActivity(new Intent(this, ReporteGraficoActivity.class)));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        DatabaseHelper db = DatabaseHelper.getInstance(this);
+        zonas    = new ZonaDAO(db).obtenerTodas();
+        especies = new EspecieDAO(db).obtenerTodas();
     }
 
     // ── Diálogo de filtros ─────────────────────────────────────

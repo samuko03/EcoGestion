@@ -168,7 +168,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         for (int id : new int[]{R.id.filaStats1, R.id.filaStats2}) {
             View fila = findViewById(id);
             fila.setLayoutParams(new LinearLayout.LayoutParams(
-                    0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         }
     }
 

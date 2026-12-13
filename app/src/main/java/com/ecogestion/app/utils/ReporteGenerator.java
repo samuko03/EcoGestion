@@ -142,7 +142,7 @@ public class ReporteGenerator {
 
         if (subtitulo != null && !subtitulo.isEmpty()) {
             Paint sub = textPaint(10, false, COLOR_GRAY);
-            canvas.drawText(subtitulo, MARGIN, y, sub);
+            canvas.drawText(truncar(subtitulo, 80), MARGIN, y, sub);
             y += 16;
         }
 
