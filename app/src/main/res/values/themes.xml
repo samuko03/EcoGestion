@@ -18,6 +18,56 @@
         <item name="android:paddingBottom">14dp</item>
     </style>
 
+    <!-- Etiqueta de cada filtro en el diálogo de reportes -->
+    <style name="FiltroLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/inst_blue</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- Tarjetas de métricas del dashboard -->
+    <style name="DashCard">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">4dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="cardCornerRadius">12dp</item>
+        <item name="cardElevation">3dp</item>
+        <item name="cardBackgroundColor">@color/white</item>
+    </style>
+
+    <style name="DashValor">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/inst_blue</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="DashTitulo">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/carbon_text</item>
+        <item name="android:layout_marginTop">2dp</item>
+    </style>
+
+    <style name="DashDetalle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/gray_hint</item>
+        <item name="android:layout_marginTop">2dp</item>
+    </style>
+
     <style name="Theme.EcoGestion.Splash" parent="Theme.EcoGestion">
         <item name="android:windowBackground">@color/green_dark</item>
         <item name="android:windowFullscreen">true</item>

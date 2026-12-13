@@ -98,251 +98,276 @@
                     android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.1"
                     android:layout_marginStart="16dp"
-                    android:layout_marginTop="20dp"
-                    android:layout_marginBottom="8dp" />
+                    android:layout_marginTop="20dp" />
 
-                <!-- Tarjetas de estadísticas (2x2) -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp">
-
-                    <!-- Plantaciones -->
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_margin="4dp"
-                        app:cardCornerRadius="12dp"
-                        app:cardElevation="3dp"
-                        app:cardBackgroundColor="@color/white">
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="16dp">
-                            <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:src="@drawable/ic_nav_plantacion"/>
-                            <TextView
-                                android:id="@+id/txtCountPlantaciones"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="0"
-                                android:textSize="28sp"
-                                android:fontFamily="sans-serif-medium"
-                                android:textColor="@color/inst_blue"
-                                android:layout_marginTop="6dp"/>
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Plantaciones"
-                                android:textSize="12sp"
-                                android:textColor="@color/gray_hint"/>
-                        </LinearLayout>
-                    </androidx.cardview.widget.CardView>
-
-                    <!-- Zonas -->
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_margin="4dp"
-                        app:cardCornerRadius="12dp"
-                        app:cardElevation="3dp"
-                        app:cardBackgroundColor="@color/white">
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="16dp">
-                            <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:src="@drawable/ic_nav_zona"/>
-                            <TextView
-                                android:id="@+id/txtCountZonas"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="0"
-                                android:textSize="28sp"
-                                android:fontFamily="sans-serif-medium"
-                                android:textColor="@color/inst_blue"
-                                android:layout_marginTop="6dp"/>
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Zonas"
-                                android:textSize="12sp"
-                                android:textColor="@color/gray_hint"/>
-                        </LinearLayout>
-                    </androidx.cardview.widget.CardView>
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp">
-
-                    <!-- Especies -->
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_margin="4dp"
-                        app:cardCornerRadius="12dp"
-                        app:cardElevation="3dp"
-                        app:cardBackgroundColor="@color/white">
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="16dp">
-                            <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:src="@drawable/ic_nav_especie"/>
-                            <TextView
-                                android:id="@+id/txtCountEspecies"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="0"
-                                android:textSize="28sp"
-                                android:fontFamily="sans-serif-medium"
-                                android:textColor="@color/inst_blue"
-                                android:layout_marginTop="6dp"/>
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Especies"
-                                android:textSize="12sp"
-                                android:textColor="@color/gray_hint"/>
-                        </LinearLayout>
-                    </androidx.cardview.widget.CardView>
-
-                    <!-- Tareas -->
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_margin="4dp"
-                        app:cardCornerRadius="12dp"
-                        app:cardElevation="3dp"
-                        app:cardBackgroundColor="@color/white">
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="16dp">
-                            <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:src="@drawable/ic_nav_tarea"/>
-                            <TextView
-                                android:id="@+id/txtCountTareas"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="0"
-                                android:textSize="28sp"
-                                android:fontFamily="sans-serif-medium"
-                                android:textColor="@color/inst_blue"
-                                android:layout_marginTop="6dp"/>
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Tareas"
-                                android:textSize="12sp"
-                                android:textColor="@color/gray_hint"/>
-                        </LinearLayout>
-                    </androidx.cardview.widget.CardView>
-
-                </LinearLayout>
-
-                <!-- Título acceso rápido -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="ACCESO RÁPIDO"
-                    android:textColor="@color/inst_blue"
+                    android:text="Tocá una tarjeta para ir directo al módulo."
+                    android:textColor="@color/gray_hint"
                     android:textSize="12sp"
-                    android:fontFamily="sans-serif-medium"
-                    android:letterSpacing="0.1"
                     android:layout_marginStart="16dp"
-                    android:layout_marginTop="20dp"
                     android:layout_marginBottom="8dp" />
 
-                <!-- Botones acceso rápido -->
+                <!-- Tarjetas de métricas: 2x2 en teléfono, 4 en una fila en pantallas anchas
+                     (MainActivity cambia la orientación de layoutStats según el ancho). -->
                 <LinearLayout
+                    android:id="@+id/layoutStats"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
+                    android:orientation="vertical"
                     android:paddingStart="12dp"
-                    android:paddingEnd="12dp">
+                    android:paddingEnd="12dp"
+                    android:baselineAligned="false">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPlantaciones"
-                        android:layout_width="0dp"
+                    <LinearLayout
+                        android:id="@+id/filaStats1"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_margin="4dp"
-                        android:text="Plantaciones"
-                        android:textSize="12sp"
-                        app:backgroundTint="@color/inst_blue"
-                        app:cornerRadius="10dp"
-                        app:icon="@drawable/ic_nav_plantacion"/>
+                        android:orientation="horizontal"
+                        android:baselineAligned="false">
+                    <androidx.cardview.widget.CardView
+                        android:id="@+id/cardPlantaciones"
+                        style="@style/DashCard"
+                        android:contentDescription="Ir a plantaciones">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:padding="14dp">
+                            <ImageView
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:padding="8dp"
+                                android:background="@drawable/bg_icono_dash"
+                                android:src="@drawable/ic_nav_plantacion"
+                                android:importantForAccessibility="no"/>
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="12dp"
+                                android:orientation="vertical">
+                                <TextView
+                                    android:id="@+id/txtCountPlantaciones"
+                                    style="@style/DashValor"
+                                    android:text="0"/>
+                                <TextView
+                                    android:id="@+id/txtTituloPlantaciones"
+                                    style="@style/DashTitulo"
+                                    android:text="Plantaciones"/>
+                                <TextView
+                                    android:id="@+id/txtDetallePlantaciones"
+                                    style="@style/DashDetalle"
+                                    android:text=""/>
+                            </LinearLayout>
+                            <ImageView
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:src="@drawable/ic_arrow_forward"
+                                android:alpha="0.4"
+                                android:importantForAccessibility="no"/>
+                        </LinearLayout>
+                    </androidx.cardview.widget.CardView>
+                    <androidx.cardview.widget.CardView
+                        android:id="@+id/cardZonas"
+                        style="@style/DashCard"
+                        android:contentDescription="Ir a zonas">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:padding="14dp">
+                            <ImageView
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:padding="8dp"
+                                android:background="@drawable/bg_icono_dash"
+                                android:src="@drawable/ic_nav_zona"
+                                android:importantForAccessibility="no"/>
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="12dp"
+                                android:orientation="vertical">
+                                <TextView
+                                    android:id="@+id/txtCountZonas"
+                                    style="@style/DashValor"
+                                    android:text="0"/>
+                                <TextView
+                                    android:id="@+id/txtTituloZonas"
+                                    style="@style/DashTitulo"
+                                    android:text="Zonas"/>
+                                <TextView
+                                    android:id="@+id/txtDetalleZonas"
+                                    style="@style/DashDetalle"
+                                    android:text=""/>
+                            </LinearLayout>
+                            <ImageView
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:src="@drawable/ic_arrow_forward"
+                                android:alpha="0.4"
+                                android:importantForAccessibility="no"/>
+                        </LinearLayout>
+                    </androidx.cardview.widget.CardView>
+                    </LinearLayout>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnZonas"
-                        android:layout_width="0dp"
+                    <LinearLayout
+                        android:id="@+id/filaStats2"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_margin="4dp"
-                        android:text="Zonas"
-                        android:textSize="12sp"
-                        app:backgroundTint="@color/inst_blue"
-                        app:cornerRadius="10dp"
-                        app:icon="@drawable/ic_nav_zona"/>
-
+                        android:orientation="horizontal"
+                        android:baselineAligned="false">
+                    <androidx.cardview.widget.CardView
+                        android:id="@+id/cardEspecies"
+                        style="@style/DashCard"
+                        android:contentDescription="Ir a especies">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:padding="14dp">
+                            <ImageView
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:padding="8dp"
+                                android:background="@drawable/bg_icono_dash"
+                                android:src="@drawable/ic_nav_especie"
+                                android:importantForAccessibility="no"/>
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="12dp"
+                                android:orientation="vertical">
+                                <TextView
+                                    android:id="@+id/txtCountEspecies"
+                                    style="@style/DashValor"
+                                    android:text="0"/>
+                                <TextView
+                                    android:id="@+id/txtTituloEspecies"
+                                    style="@style/DashTitulo"
+                                    android:text="Especies"/>
+                                <TextView
+                                    android:id="@+id/txtDetalleEspecies"
+                                    style="@style/DashDetalle"
+                                    android:text=""/>
+                            </LinearLayout>
+                            <ImageView
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:src="@drawable/ic_arrow_forward"
+                                android:alpha="0.4"
+                                android:importantForAccessibility="no"/>
+                        </LinearLayout>
+                    </androidx.cardview.widget.CardView>
+                    <androidx.cardview.widget.CardView
+                        android:id="@+id/cardTareas"
+                        style="@style/DashCard"
+                        android:contentDescription="Ir a tareas pendientes">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:padding="14dp">
+                            <ImageView
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:padding="8dp"
+                                android:background="@drawable/bg_icono_dash"
+                                android:src="@drawable/ic_nav_tarea"
+                                android:importantForAccessibility="no"/>
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="12dp"
+                                android:orientation="vertical">
+                                <TextView
+                                    android:id="@+id/txtCountTareas"
+                                    style="@style/DashValor"
+                                    android:text="0"/>
+                                <TextView
+                                    android:id="@+id/txtTituloTareas"
+                                    style="@style/DashTitulo"
+                                    android:text="Tareas pendientes"/>
+                                <TextView
+                                    android:id="@+id/txtDetalleTareas"
+                                    style="@style/DashDetalle"
+                                    android:text=""/>
+                            </LinearLayout>
+                            <ImageView
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:src="@drawable/ic_arrow_forward"
+                                android:alpha="0.4"
+                                android:importantForAccessibility="no"/>
+                        </LinearLayout>
+                    </androidx.cardview.widget.CardView>
+                    </LinearLayout>
                 </LinearLayout>
 
-                <LinearLayout
+                <!-- Acceso a reportes (el resto de los módulos ya se abre desde las tarjetas) -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/cardReportes"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnTareas"
-                        android:layout_width="0dp"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
+                    android:layout_marginTop="12dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:contentDescription="Ir a reportes"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="3dp"
+                    app:cardBackgroundColor="@color/green_primary">
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_margin="4dp"
-                        android:text="Tareas"
-                        android:textSize="12sp"
-                        app:backgroundTint="@color/green_primary"
-                        app:cornerRadius="10dp"
-                        app:icon="@drawable/ic_nav_tarea"/>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnReportes"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_margin="4dp"
-                        android:text="Reportes"
-                        android:textSize="12sp"
-                        app:backgroundTint="@color/green_primary"
-                        app:cornerRadius="10dp"
-                        app:icon="@drawable/ic_nav_reporte"/>
-
-                </LinearLayout>
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:padding="14dp">
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/ic_nav_reporte"
+                            app:tint="@color/white"
+                            android:importantForAccessibility="no"/>
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="12dp"
+                            android:orientation="vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Reportes y gráficos"
+                                android:textColor="@color/white"
+                                android:textSize="15sp"
+                                android:fontFamily="sans-serif-medium"/>
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="PDF con filtros por zona, período y estado"
+                                android:textColor="#DDFFFFFF"
+                                android:textSize="12sp"/>
+                        </LinearLayout>
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:src="@drawable/ic_arrow_forward"
+                            app:tint="@color/white"
+                            android:importantForAccessibility="no"/>
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
 
             </LinearLayout>
         </ScrollView>

@@ -29,7 +29,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Generá reportes en PDF para compartir o imprimir."
+                android:text="Generá reportes en PDF para compartir o imprimir. Antes de generar cada uno podés filtrar por zona, período y estado."
                 android:textSize="13sp"
                 android:textColor="@color/gray_hint"
                 android:layout_marginBottom="16dp" />
@@ -62,7 +62,8 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:layout_marginBottom="12dp"
-                        android:text="Totales de zonas, plantaciones, especies y tareas con sus estados."
+                        android:text="Totales de zonas, plantaciones, plantines, especies y tareas (incluye vencidas).
+Filtros: zona y período."
                         android:textSize="12sp"
                         android:textColor="@color/gray_hint" />
 
@@ -71,7 +72,9 @@
                         style="@style/EcoButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Generar PDF" />
+                        android:text="Generar PDF"
+                        app:icon="@drawable/ic_nav_reporte"
+                        android:textSize="14sp" />
 
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -104,7 +107,8 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:layout_marginBottom="12dp"
-                        android:text="Listado completo de plantaciones con zona, especie, cantidad y estado."
+                        android:text="Plantaciones con zona, especie, cantidad de plantines y estado.
+Filtros: zona, especie, estado y período."
                         android:textSize="12sp"
                         android:textColor="@color/gray_hint" />
 
@@ -113,7 +117,9 @@
                         style="@style/EcoButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Generar PDF" />
+                        android:text="Generar PDF"
+                        app:icon="@drawable/ic_nav_reporte"
+                        android:textSize="14sp" />
 
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -146,7 +152,8 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:layout_marginBottom="12dp"
-                        android:text="Todas las tareas ordenadas por prioridad con estado y responsable."
+                        android:text="Tareas ordenadas por prioridad, con estado, responsable y vencimiento.
+Filtros: zona, estado, prioridad y período."
                         android:textSize="12sp"
                         android:textColor="@color/gray_hint" />
 
@@ -155,7 +162,9 @@
                         style="@style/EcoButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Generar PDF" />
+                        android:text="Generar PDF"
+                        app:icon="@drawable/ic_nav_reporte"
+                        android:textSize="14sp" />
 
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -188,7 +197,8 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:layout_marginBottom="12dp"
-                        android:text="Plantaciones y tareas agrupadas por zona de trabajo."
+                        android:text="Plantaciones y tareas agrupadas por zona de trabajo.
+Filtros: zona, estado de la zona y período."
                         android:textSize="12sp"
                         android:textColor="@color/gray_hint" />
 
@@ -197,7 +207,9 @@
                         style="@style/EcoButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Generar PDF" />
+                        android:text="Generar PDF"
+                        app:icon="@drawable/ic_nav_reporte"
+                        android:textSize="14sp" />
 
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
