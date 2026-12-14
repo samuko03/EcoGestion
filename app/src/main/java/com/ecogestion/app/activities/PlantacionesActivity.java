@@ -27,6 +27,7 @@ import com.ecogestion.app.database.dao.ZonaDAO;
 import com.ecogestion.app.models.Especie;
 import com.ecogestion.app.models.Plantacion;
 import com.ecogestion.app.models.Zona;
+import com.ecogestion.app.utils.Etiquetas;
 import com.ecogestion.app.utils.ExcelGenerator;
 import com.ecogestion.app.utils.ReporteGenerator;
 import com.ecogestion.app.utils.RolHelper;
@@ -238,12 +239,16 @@ public class PlantacionesActivity extends AppCompatActivity
                     ? "Ninguna plantación coincide con los filtros aplicados."
                     : "");
         } else {
+            int totalPlantines = 0;
+            for (Plantacion p : listaActual) totalPlantines += p.getCantidadArboles();
+
             recyclerPlantaciones.setVisibility(View.VISIBLE);
             layoutVacio.setVisibility(View.GONE);
             tvResultados.setVisibility(View.VISIBLE);
             tvResultados.setText(listaActual.size()
                     + (listaActual.size() == 1 ? " plantación" : " plantaciones")
-                    + (hayFiltro ? " (filtrado)" : ""));
+                    + "  ·  " + Etiquetas.numero(totalPlantines) + " plantines"
+                    + (hayFiltro ? "  (filtrado)" : ""));
             boolean edit = RolHelper.puedeCrearPlantaciones(sessionManager.getRol());
             boolean del  = RolHelper.puedeEliminarPlantaciones(sessionManager.getRol());
             adapter = new PlantacionAdapter(listaActual, this, edit, del);
